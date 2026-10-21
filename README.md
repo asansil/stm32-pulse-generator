@@ -285,8 +285,8 @@ on channel 1).
   STM32F4 HAL; other MCUs need their own `pulse_generator_ops_t`.
 - **Output level at reset.** Between movements the library keeps the pin
   low, but during reset and early boot the pin floats until the timer is
-  initialized. A STEP line needs an external pull-down; see
-  [STEP line idle level](docs/notes/step-line-idle-level.md).
+  initialized. A STEP line needs an external pull-down; see the hardware
+  integration section of the [technical report](docs/STM32_Pulse_Generator.pdf).
 - **Event callback in interrupt context.** It runs inside the
   `notify_dma_*()` calls; the header lists the few functions it may call.
 
@@ -313,7 +313,7 @@ warnings as errors.
 | [`src/`](src) | Implementation |
 | [`tests/`](tests) | Host unit tests (Unity + CTest) and the mock platform |
 | [`examples/`](examples) | STM32F407 Discovery firmware projects, one per mode |
-| [`docs/`](docs) | Bench notes and the frequency/resolution spreadsheet |
+| [`docs/`](docs) | Technical report (PDF), timing spreadsheet and bench captures |
 
 ## Documentation
 
@@ -322,10 +322,16 @@ warnings as errors.
   in Doxygen comments.
 - [`pulse_generator_util.h`](include/pulse_generator_util.h): the optional
   utilities.
-- [STEP line idle level](docs/notes/step-line-idle-level.md): bench notes on
-  the output level at reset and between movements.
-- [`PulseGen.xlsx`](docs/PulseGen.xlsx): frequency and resolution
-  spreadsheet.
+- [Technical report](docs/STM32_Pulse_Generator.pdf): how the library works
+  and why it was designed this way: architecture, the DMA engine, the three
+  modes, the platform contract and the STM32F4 port, hardware integration of
+  the STEP line, the test strategy and every measurement taken on the board.
+- [`PulseGen.xlsx`](docs/PulseGen.xlsx): timing calculator. From the timer
+  clock and a configuration it works out the tick rate, minimum and longest
+  entry, frequency limits and resolution, how periods are split, the DMA
+  buffer size and refill rate, and the queue sizing for scheduled mode, and
+  checks whether the library will accept the configuration. Every formula
+  mirrors the library's own arithmetic.
 
 ## License
 
