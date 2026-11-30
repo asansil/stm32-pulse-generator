@@ -285,8 +285,10 @@ on channel 1).
   STM32F4 HAL; other MCUs need their own `pulse_generator_ops_t`.
 - **Output level at reset.** Between movements the library keeps the pin
   low, but during reset and early boot the pin floats until the timer is
-  initialized. A STEP line needs an external pull-down; see the hardware
-  integration section of the [technical report](docs/STM32_Pulse_Generator.pdf).
+  initialized. An output whose receiver must not see a spurious edge (a
+  stepper driver's STEP input, for instance) needs an external pull-down; see
+  "The output pin before the first movement" in the
+  [technical report](https://github.com/asansil/stm32-pulse-generator/releases/latest/download/STM32_Pulse_Generator.pdf).
 - **Event callback in interrupt context.** It runs inside the
   `notify_dma_*()` calls; the header lists the few functions it may call.
 
@@ -313,7 +315,7 @@ warnings as errors.
 | [`src/`](src) | Implementation |
 | [`tests/`](tests) | Host unit tests (Unity + CTest) and the mock platform |
 | [`examples/`](examples) | STM32F407 Discovery firmware projects, one per mode |
-| [`docs/`](docs) | Technical report (PDF), timing spreadsheet and bench captures |
+| [`docs/`](docs) | Timing spreadsheet and the technical report's Typst source ([`docs/report/`](docs/report)) |
 
 ## Documentation
 
@@ -322,10 +324,12 @@ warnings as errors.
   in Doxygen comments.
 - [`pulse_generator_util.h`](include/pulse_generator_util.h): the optional
   utilities.
-- [Technical report](docs/STM32_Pulse_Generator.pdf): how the library works
-  and why it was designed this way: architecture, the DMA engine, the three
-  modes, the platform contract and the STM32F4 port, hardware integration of
-  the STEP line, the test strategy and every measurement taken on the board.
+- [Technical report](https://github.com/asansil/stm32-pulse-generator/releases/latest/download/STM32_Pulse_Generator.pdf)
+  (PDF, attached to each release; source in [`docs/report/`](docs/report)):
+  how the library works and why it was designed this way: the timer and DMA
+  background, architecture, the three modes, the DMA engine, the platform
+  contract and the STM32F4 port, the output pin at reset, the test strategy
+  and every measurement taken on the board.
 - [`PulseGen.xlsx`](docs/PulseGen.xlsx): timing calculator. From the timer
   clock and a configuration it works out the tick rate, minimum and longest
   entry, frequency limits and resolution, how periods are split, the DMA
