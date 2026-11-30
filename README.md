@@ -71,7 +71,8 @@ Two settings bound the behavior:
 - **Window** (`window_us`). No entry lasts longer than `window_us / entries`;
   a longer period is split across several entries, which is invisible on the
   pin. Anything a refill writes, such as a new frequency or the next queued
-  pulse, therefore reaches the pin within one window (for a frequency
+  pulse, therefore reaches the pin within one window plus two entries, the
+  one playing and the one already loaded into the timer (for a frequency
   change, plus the rest of a period in progress that is longer than that).
 - **Entries** (`entries`). More entries mean fewer interrupts per second at
   the same window. The refill rate never drops below `entries / window`
@@ -274,11 +275,12 @@ on channel 1).
   movements that fit in the initial fill (one buffer of entries) are safe
   beyond that.
 - **Shortest entry.** The DMA burst must land before the next update event;
-  `min_entry_ns` sets that floor. On the F407 bursts start repeating at
-  250 ns entries, so the examples use 500 ns, which caps the frequency at
-  2 MHz.
-- **Bounded, not zero, latency.** Changes take effect within one window, and
-  the end of a movement is reported up to one window after its last period.
+  `min_entry_ns` sets that floor. On the F407, 333 ns entries hold and
+  250 ns ones start repeating, so the examples use 500 ns (a 1.5× margin),
+  which caps the frequency at 2 MHz.
+- **Bounded, not zero, latency.** Changes take effect within one window plus
+  two entries, and the end of a movement is reported up to one window after
+  its last period.
 - **One timer and one DMA stream per output**, driven by the timer's update
   DMA request.
 - **Validated on STM32F407 only.** The reference platform layer uses the
@@ -332,10 +334,13 @@ warnings as errors.
   and every measurement taken on the board.
 - [`PulseGen.xlsx`](docs/PulseGen.xlsx): timing calculator. From the timer
   clock and a configuration it works out the tick rate, minimum and longest
-  entry, frequency limits and resolution, how periods are split, the DMA
-  buffer size and refill rate, and the queue sizing for scheduled mode, and
-  checks whether the library will accept the configuration. Every formula
-  mirrors the library's own arithmetic.
+  entry, frequency limits and resolution, the fractional accumulator period
+  by period, how periods are split, the DMA buffer size, refill rate and
+  latency, an estimate of the CPU load, and the queue sizing for scheduled
+  mode, and checks whether the library will accept the configuration and
+  whether the CPU can sustain it. Every formula mirrors the library's own
+  arithmetic, and a guided list of experiments shows how each concept
+  changes with the configuration.
 
 ## License
 

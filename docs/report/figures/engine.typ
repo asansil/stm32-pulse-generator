@@ -180,10 +180,10 @@
   let sx = 2.6  // cm per ms
   let rows = (
     // (label, buffer ms, buffer text, extra ms, extra text, extra colour, measured)
-    ([Scheduled, 5 kHz], 1.6, [buffer: 32 × 50 µs], 2.2, [11 events queued ahead], green-fill, (3.234, 3.820)),
-    ([Continuous 1 #sym.arrow 5 kHz], 2.0, [buffer: 32 × 62.5 µs], 1.0, [rest of a 1 ms period], amber-fill, (1.209,)),
-    ([Continuous 5 #sym.arrow 25 kHz], 1.6, [buffer: 32 × 50 µs], 0.2, [], amber-fill, (1.009,)),
-    ([Continuous 25 kHz #sym.arrow 20 Hz], 1.28, [buffer: 32 × 40 µs], 0, [], white, (0.976,)),
+    ([Scheduled, 5 kHz], 1.7, [buffer: 34 × 50 µs], 2.2, [11 events queued ahead], green-fill, (3.234, 3.820)),
+    ([Continuous 1 #sym.arrow 5 kHz], 2.125, [buffer: 34 × 62.5 µs], 1.0, [rest of a 1 ms period], amber-fill, (1.209,)),
+    ([Continuous 5 #sym.arrow 25 kHz], 1.7, [buffer: 34 × 50 µs], 0.2, [], amber-fill, (1.009,)),
+    ([Continuous 25 kHz #sym.arrow 20 Hz], 1.36, [buffer: 34 × 40 µs], 0, [], white, (0.976,)),
   )
   for (i, (lbl, b, bt, e, et, ef, m)) in rows.enumerate() {
     let y = (3 - i) * 0.9
@@ -204,7 +204,7 @@
     }
   }
   // Note for the 5 -> 25 kHz extra.
-  content((1.8 * sx + 0.1, 0.9 + 0.3), small[rest of a 200 µs period], anchor: "west")
+  content((1.9 * sx + 0.1, 0.9 + 0.3), small[rest of a 200 µs period], anchor: "west")
   // Axis.
   line((0, -0.2), (4.2 * sx, -0.2), stroke: thin)
   for t in range(0, 5) {
