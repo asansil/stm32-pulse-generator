@@ -80,8 +80,8 @@ pulse cut, merged or added), and the pulse count carried on across the changes.
 ) <tab:res-continuous>
 
 Every change stayed within its bound (@fig:latency). The first three are around one
-millisecond: a change waits for the next refill and then for the half already written to play,
-between one and two half-buffers of entries. The last one is dominated by the 50 ms period in
+millisecond: a change waits for the next refill and then for the half already written and the
+two entries already in the timer to play, between one and two half-buffers of entries plus two. The last one is dominated by the 50 ms period in
 progress (@fig:set-frequency).
 
 The two runs differ because of a phase effect, not a change in behaviour:
@@ -117,12 +117,12 @@ The latency of phase D is not a constant: successive marks read 3819, 3700, 3427
 
 - *Composition.* A refill takes 4 events (16 entries of 50 µs), and the main loop puts 4 back
   right after, one by one. A mark therefore has 8 to 11 events ahead of it, 1.6 to 2.2 ms of
-  queue, plus the 1.6 ms of buffer.
+  queue, plus up to 1.7 ms of buffer: the 32 entries of 50 µs and the two in the timer.
 - *Why it cycles.* The 1 ms interval takes 16 entries instead of 4, which shifts the batches by
   three events, so the next mark lands one slot earlier: a cycle of four values 200 µs apart.
 - *Open point.* One value, 3700 µs, sits 100 µs off that cycle and is not explained.
 
-The bound is the 12 events of queue plus one window. LOW_WATERMARK also fired at the start of
+The bound is the 12 events of queue plus the buffer's $(N + 2) dot S$: 2.4 + 2.125 ms. LOW_WATERMARK also fired at the start of
 every phase D, as expected: 12 pending is below the watermark of 16, and the event is
 edge-triggered.
 
@@ -229,7 +229,7 @@ in scheduled mode the caller's queue adds 4 bytes per slot.
     [F1], [Fixed-rate source with carried remainder; COMPLETE from the refill that finds the source dry and both halves padded.], [`test_fixed_count`, `test_engine`; six board cases exact (@tab:res-fixed).],
     [F2], [`set_frequency()` stores one word, taken where the next period starts; counting unaffected.], [`test_continuous`; board cycle with clean transitions and continuous count (@tab:res-continuous).],
     [F3], [SPSC queue over caller memory, one event per period, one event of look-ahead.], [`test_scheduled`; phases A–D on the board.],
-    [F4], [Every entry ≤ $S$ = window / $N$, so the buffer delays any change by at most $N dot S$.], [`test_continuous` (change within one window); latencies on the board (@fig:latency).],
+    [F4], [Every entry ≤ $S$ = window / $N$, so the buffer delays any change by at most $(N + 2) dot S$.], [`test_continuous` (change within one window); latencies on the board (@fig:latency).],
     [F5], [`HALF_PERIOD` and `FIXED_WIDTH`, laid across split entries.], [`test_pulse_shape`, `test_engine`; 10 µs and 100 µs measured exactly.],
     [F6], [Count from the stream position; single callback with COMPLETE, LOW_WATERMARK, UNDERRUN.], [`test_engine` (count at arbitrary positions); count matched on the board.],
     [F7], [Caller-allocated instances, stateless ops table, per-output `hw`.], [`test_multi_instance`. On the board only one output was exercised.],
@@ -251,8 +251,8 @@ once on the board was not exercised.
   initial fill are safe.
 - *Minimum entry.* The burst limit is a property of each board and must be measured; 250 ns
   already fails on the F407.
-- *Bounded, not zero, latency.* Changes take effect within one window, plus the rest of a split
-  period for frequency changes, and the end of a movement is reported up to one window after its
+- *Bounded, not zero, latency.* Changes take effect within one window plus two entries, plus the
+  rest of a split period for frequency changes, and the end of a movement is reported up to one window after its
   last period.
 - *A refill floor.* The engine refills at least $N$ entries per window even with no pulses: about
   1.4 % of the CPU in the examples' Release build.

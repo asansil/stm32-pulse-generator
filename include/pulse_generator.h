@@ -269,9 +269,10 @@ typedef struct {
 
     /** Latency bound in us, mandatory: no entry lasts longer than
         window_us / entries, so what a refill writes reaches the pin within
-        the window. Longer periods are split into several entries. A smaller
-        window reacts sooner, at the cost of more refill interrupts on long
-        periods. */
+        the window plus two entries (the one playing and the one already in
+        the timer's preload). Longer periods are split into several entries.
+        A smaller window reacts sooner, at the cost of more refill interrupts
+        on long periods. */
     uint32_t window_us;
 
     /** Shortest entry the hardware can play, in ns: how long the DMA burst
@@ -459,8 +460,8 @@ pulse_generator_status_t pulse_generator_start_continuous(
  *       loop on every cycle.
  * @note Takes effect at the start of the next period written into the
  *       buffer (a period already begun finishes at the old frequency), so it
- *       reaches the pin within one window, plus the rest of that period if
- *       it is split over several entries.
+ *       reaches the pin within one window plus two entries, plus the rest of
+ *       that period if it is split over several entries.
  * @note Of several calls before then, the last one wins. The average
  *       frequency is exact from the change on.
  */

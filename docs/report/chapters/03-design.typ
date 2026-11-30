@@ -235,7 +235,7 @@ codes of @tab:events.
 The library rejects a configuration as early as the information allows. What does not depend on
 the platform is checked in `init()`. The rest needs the tick rate or the entry layout and is
 checked when a movement starts, or at `prepare_scheduled()`, which keeps `init()` free of hook
-calls. @tab:rules lists every rule; the spreadsheet's Clock and Window sheets compute the same
+calls. @tab:rules lists every rule; the spreadsheet's Clock, Window and Pulse sheets compute the same
 rules for a given clock and configuration.
 
 #figure(
@@ -433,15 +433,19 @@ and refuses to start unless $S >= 2m$.
   `0x10000`, which truncates to 0 and leaves the pin low instead of high.
 - *The minimum entry.* $m$ is how long the DMA burst needs to land after an update event, before
   the next one. The integrator measures it on the board and passes it as `min_entry_ns`; the
-  library adds a structural minimum of two ticks, one high and one low. On the F407, entries of
-  250 ns were replayed and 333 ns were not, so the examples use 500 ns, which at 84 MHz is 42
-  ticks (@sec:hw-limits).
+  library adds a structural minimum of two ticks, one high and one low. On the F407, 333 ns
+  entries hold and 250 ns ones do not (when the next burst has not landed by the update
+  event, the timer replays the entry it holds), so the examples use 500 ns, a 1.5× margin, which at 84 MHz is 42 ticks
+  (@sec:hw-limits).
 - *Rounding.* Widths and the minimum entry are rounded up, so that they never come out shorter
   than asked. All conversions use 64-bit arithmetic and saturate instead of wrapping.
 
-*Latency.* Whatever a refill writes is played after the entries already in the buffer, at most
-$N$ of them. Each lasts at most $S$ ticks, so the buffer delays any change by at most $N dot S$
-ticks: the window, unless the register cap made $S$ shorter. Two further delays sit outside the
+*Latency.* A refill runs when the stream has fetched one half, and writes that half. Data that
+arrives just after a refill waits for the next one, $N slash 2$ entries later. What that refill
+writes then plays after the other half, $N slash 2$ entries, and after the two entries the timer
+already holds: the one playing and the one waiting in preload (@fig:pipeline). Each entry lasts
+at most $S$ ticks, so the buffer delays any change by at most $(N + 2) dot S$ ticks: the window
+plus two entries, less if the register cap made $S$ shorter. Two further delays sit outside the
 buffer: a frequency change waits for the end of the period being written, if that period is
 split (@sec:src-continuous), and in scheduled mode an event waits behind the events queued ahead
 of it (@sec:src-scheduled). @fig:latency compares these bounds with the latencies measured on
@@ -450,10 +454,11 @@ the board.
 #figure(
   latency,
   caption: flex-caption[Latency bounds and measurements. Each bar is the bound computed from the
-    configuration (32 entries, 2 ms window, 84 MHz): the buffer contents plus, where it applies,
-    the rest of the period in progress or the events queued ahead. Red marks are the values
-    measured with the logic analyser (@sec:res-continuous, @sec:res-scheduled). Not shown:
-    20 Hz #sym.arrow 1 kHz, bound 2 ms plus the rest of a 50 ms period, measured 25.975 ms.][Latency bounds and measurements],
+    configuration (32 entries, 2 ms window, 84 MHz): the buffer, $N + 2$ = 34 entries of the
+    frequency playing, plus, where it applies, the rest of the period in progress or the events
+    queued ahead. Red marks are the values measured with the logic analyser (@sec:res-continuous,
+    @sec:res-scheduled). Not shown: 20 Hz #sym.arrow 1 kHz, bound 2.125 ms plus the rest of a
+    50 ms period, measured 25.975 ms.][Latency bounds and measurements],
 ) <fig:latency>
 
 *Refill rate.* Since no entry exceeds $S$, the stream plays at least $"tick_hz" slash S$ entries
@@ -638,7 +643,8 @@ part new: every period on the pin belongs to one requested frequency, and of sev
 the next period the last one wins. When the frequency changes the carry restarts at zero, so the
 average is exact from the first new period on.
 
-The change reaches the pin when the entries already in the buffer have played, within one window.
+The change reaches the pin when the entries already in the buffer have played, within the
+buffer's bound of $(N + 2) dot S$ (@sec:window).
 At low frequencies it also waits for the rest of the period being written, when that period is
 split over several entries. @fig:set-frequency shows the extreme case measured on the board: a
 change from 20 Hz to 1 kHz requested 24 ms into a 50 ms period appeared on the pin 25.975 ms
@@ -652,7 +658,7 @@ later, when that period ended.
 
 Cutting a split period short to react faster was considered and rejected. It would need a
 minimum low time, so that two pulses do not merge, and it would emit a period nobody asked for.
-The bound is therefore the window plus the rest of the period in progress, which at low
+The bound is therefore the buffer's plus the rest of the period in progress, which at low
 frequencies is long anyway.
 
 ==== Scheduled <sec:src-scheduled>
