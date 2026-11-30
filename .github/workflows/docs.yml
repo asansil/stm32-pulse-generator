@@ -29,7 +29,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Install Typst
         run: |
@@ -43,11 +43,13 @@ jobs:
           mkdir -p build/report
           typst compile --root docs/report --ignore-system-fonts docs/report/main.typ "$REPORT_PDF"
 
+      # Uploaded as the PDF itself rather than a zip, so that it opens
+      # straight from the run page. The artifact takes the file's name.
       - name: Upload the report
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
-          name: technical-report
           path: ${{ env.REPORT_PDF }}
+          archive: false
           if-no-files-found: error
 
   release:
@@ -58,9 +60,9 @@ jobs:
       contents: write
     steps:
       - name: Download the report
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
-          name: technical-report
+          name: STM32_Pulse_Generator.pdf
           path: build/report
 
       - name: Attach the report to the release
