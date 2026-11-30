@@ -11,17 +11,13 @@ differ mainly in their DMA controller.
 
 == General-purpose timers <sec:timers>
 
-@fig:timer-block shows the structure of a general-purpose timer. Three blocks matter here: the
-prescaler that sets how fast the counter advances, the counter with its auto-reload register,
-and the capture/compare channels that drive the outputs.
+@fig:timer-block shows the structure of a general-purpose timer. Three of its blocks matter
+here: the _PSC prescaler_, which sets how fast the counter advances; the _CNT counter_ with its
+_auto-reload register_; and the four _capture/compare registers_, whose `OCxREF` signals reach
+the pins through the _output control_ stage.
 
 #figure(
-  kind: image,
-  placeholder(height: 7cm)[
-    General-purpose timer block diagram (TIM2 to TIM5) \
-    from the reference manual RM0090, section "General-purpose timers (TIM2 to TIM5)". \
-    Expected file: `figures/rm0090-tim2-5-block-diagram.png`
-  ],
+  image("../figures/rm0090-tim2-5-block-diagram.png", width: 85%),
   caption: [Block diagram of a general-purpose timer (TIM2 to TIM5), from @rm0090.],
 ) <fig:timer-block>
 
