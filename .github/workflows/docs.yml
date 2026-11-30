@@ -1,0 +1,69 @@
+name: Docs
+
+on:
+  push:
+    branches:
+      - v2
+      - main
+    paths:
+      - "docs/report/**"
+      - ".github/workflows/docs.yml"
+  pull_request:
+    paths:
+      - "docs/report/**"
+      - ".github/workflows/docs.yml"
+  release:
+    types:
+      - published
+
+# Read-only by default; only the release job may write.
+permissions:
+  contents: read
+
+env:
+  TYPST_VERSION: "0.15.1"
+  REPORT_PDF: build/report/STM32_Pulse_Generator.pdf
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Typst
+        run: |
+          curl -sSfL "https://github.com/typst/typst/releases/download/v${TYPST_VERSION}/typst-x86_64-unknown-linux-musl.tar.xz" \
+            | tar -xJ
+          sudo install typst-x86_64-unknown-linux-musl/typst /usr/local/bin/typst
+          typst --version
+
+      - name: Build the report
+        run: |
+          mkdir -p build/report
+          typst compile --root docs/report --ignore-system-fonts docs/report/main.typ "$REPORT_PDF"
+
+      - name: Upload the report
+        uses: actions/upload-artifact@v4
+        with:
+          name: technical-report
+          path: ${{ env.REPORT_PDF }}
+          if-no-files-found: error
+
+  release:
+    needs: build
+    if: github.event_name == 'release'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download the report
+        uses: actions/download-artifact@v4
+        with:
+          name: technical-report
+          path: build/report
+
+      - name: Attach the report to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "${{ github.event.release.tag_name }}" "$REPORT_PDF" --clobber --repo "${{ github.repository }}"
