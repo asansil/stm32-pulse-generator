@@ -23,6 +23,8 @@ The previous, HAL-dependent version of the library is tagged
 
 ## Features
 
+![The three generation modes: a fixed number of pulses that stops by itself, a continuous train whose frequency changes on the fly, and a scheduled train whose every interval is chosen by the caller](docs/images/pulse-modes.svg)
+
 - **Three generation modes** on one engine:
   - **Fixed count**: exactly N pulses at a fixed frequency, then stops by
     itself.
