@@ -6,6 +6,7 @@ timer fed by circular DMA.
 [![CI status](https://github.com/asansil/stm32-pulse-generator/actions/workflows/ci.yml/badge.svg)](https://github.com/asansil/stm32-pulse-generator/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![C99](https://img.shields.io/badge/C-99-informational.svg)](CMakeLists.txt)
+[![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-support-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/asansil)
 
 The library drives an output pin (for example the STEP input of a stepper
 motor driver) with a precise number of pulses, a frequency that can change
@@ -22,6 +23,8 @@ The previous, HAL-dependent version of the library is tagged
 [`v1.0.0`](https://github.com/asansil/stm32-pulse-generator/tree/v1.0.0).
 
 ## Features
+
+![The three generation modes: a fixed number of pulses that stops by itself, a continuous train whose frequency changes on the fly, and a scheduled train whose every interval is chosen by the caller](docs/images/pulse-modes.svg)
 
 - **Three generation modes** on one engine:
   - **Fixed count**: exactly N pulses at a fixed frequency, then stops by
