@@ -6,6 +6,7 @@ timer fed by circular DMA.
 [![CI status](https://github.com/asansil/stm32-pulse-generator/actions/workflows/ci.yml/badge.svg)](https://github.com/asansil/stm32-pulse-generator/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![C99](https://img.shields.io/badge/C-99-informational.svg)](CMakeLists.txt)
+[![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-support-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/asansil)
 
 The library drives an output pin (for example the STEP input of a stepper
 motor driver) with a precise number of pulses, a frequency that can change
