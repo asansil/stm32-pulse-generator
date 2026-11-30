@@ -17,8 +17,6 @@ builds and is tested on a PC, and runs on any MCU whose timer and DMA can do
 the job. The reference port and the three example projects target the
 STM32F407 Discovery board.
 
-<!-- TODO: add docs/images/fixed-count-1khz-x10.png: logic-analyzer capture of the fixed-count example, 1 kHz × 10 pulses, 100 µs fixed width, with the PD13 movement marker; period and width measurements visible, channels labeled STEP and MARK. -->
-
 The previous, HAL-dependent version of the library is tagged
 [`v1.0.0`](https://github.com/asansil/stm32-pulse-generator/tree/v1.0.0).
 
@@ -344,6 +342,8 @@ warnings as errors.
   whether the CPU can sustain it. Every formula mirrors the library's own
   arithmetic, and a guided list of experiments shows how each concept
   changes with the configuration.
+- [`CHANGELOG.md`](CHANGELOG.md): changes in each release, including the
+  breaking changes from 1.x and how to migrate.
 
 ## License
 
